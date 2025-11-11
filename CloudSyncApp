@@ -1,0 +1,117 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class CloudSyncApp extends JFrame {
+
+    private JTextArea logArea;
+    private JProgressBar progressBar;
+    private JLabel statusLabel;
+    private JButton uploadBtn, backupBtn, syncBtn, clearBtn, exitBtn;
+    private Timer progressTimer;
+    private int progress = 0;
+
+    public CloudSyncApp() {
+        // Frame setup
+        setTitle("☁ Cloud Sync Tool with Offline Backup Support");
+        setSize(850, 550);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+
+        // Header panel
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(new Color(25, 118, 210));
+        JLabel title = new JLabel("Cloud Sync Tool", SwingConstants.CENTER);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        title.setForeground(Color.WHITE);
+        header.add(title, BorderLayout.CENTER);
+        add(header, BorderLayout.NORTH);
+
+        // Center area (console + buttons)
+        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
+        centerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        logArea = new JTextArea();
+        logArea.setEditable(false);
+        logArea.setFont(new Font("Consolas", Font.PLAIN, 14));
+        logArea.setBackground(Color.BLACK);
+        logArea.setForeground(Color.GREEN);
+        JScrollPane scrollPane = new JScrollPane(logArea);
+
+        JPanel buttonPanel = new JPanel(new GridLayout(1, 5, 10, 10));
+
+        uploadBtn = new JButton("Upload");
+        backupBtn = new JButton("Backup");
+        syncBtn = new JButton("Sync");
+        clearBtn = new JButton("Clear Logs");
+        exitBtn = new JButton("Exit");
+
+        JButton[] buttons = { uploadBtn, backupBtn, syncBtn, clearBtn, exitBtn };
+        Color[] colors = {
+            new Color(0, 153, 255),
+            new Color(0, 204, 102),
+            new Color(255, 153, 51),
+            new Color(255, 102, 102),
+            new Color(100, 100, 100)
+        };
+
+        for (int i = 0; i < buttons.length; i++) {
+            buttons[i].setFont(new Font("Segoe UI", Font.BOLD, 14));
+            buttons[i].setBackground(colors[i]);
+            buttons[i].setForeground(Color.WHITE);
+            buttonPanel.add(buttons[i]);
+        }
+
+        centerPanel.add(scrollPane, BorderLayout.CENTER);
+        centerPanel.add(buttonPanel, BorderLayout.SOUTH);
+        add(centerPanel, BorderLayout.CENTER);
+
+        // Status bar
+        JPanel statusPanel = new JPanel(new BorderLayout());
+        statusLabel = new JLabel("Status: Idle");
+        progressBar = new JProgressBar(0, 100);
+        progressBar.setStringPainted(true);
+        statusPanel.add(statusLabel, BorderLayout.WEST);
+        statusPanel.add(progressBar, BorderLayout.CENTER);
+        statusPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        add(statusPanel, BorderLayout.SOUTH);
+
+        // Event handling
+        uploadBtn.addActionListener(e -> startProcess("Uploading files to cloud...", "Cloud upload complete!"));
+        backupBtn.addActionListener(e -> startProcess("Creating offline backup...", "Backup completed successfully!"));
+        syncBtn.addActionListener(e -> startProcess("Syncing local and cloud data...", "Synchronization finished!"));
+        clearBtn.addActionListener(e -> logArea.setText(""));
+        exitBtn.addActionListener(e -> System.exit(0));
+
+        setVisible(true);
+    }
+
+    private void startProcess(String startMsg, String endMsg) {
+        logArea.append(startMsg + "\n");
+        statusLabel.setText("Status: " + startMsg);
+        progress = 0;
+        progressBar.setValue(0);
+
+        progressTimer = new Timer(80, new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                progress += 4;
+                progressBar.setValue(progress);
+
+                if (progress % 20 == 0)
+                    logArea.append("Progress: " + progress + "%\n");
+
+                if (progress >= 100) {
+                    ((Timer) e.getSource()).stop();
+                    logArea.append(endMsg + "\n\n");
+                    statusLabel.setText("Status: Completed");
+                }
+            }
+        });
+        progressTimer.start();
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new CloudSyncApp());
+    }
+}
